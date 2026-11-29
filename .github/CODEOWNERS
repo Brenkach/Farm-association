@@ -1,0 +1,3 @@
+# Зміни в документації потребують рев'ю власника (діє за умови branch protection)
+/docs/            @Brenkach
+/mkdocs.yml       @Brenkach

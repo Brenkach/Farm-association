@@ -1,3 +1,9 @@
+---
+owner: Denys Brenkach
+status: published
+review_date: 2027-02-27
+tags: [ops]
+---
 # Регламент підтримки документації (Documentation Maintenance Regime)
 
 ## Правило
@@ -7,10 +13,10 @@
 | Документ | Категорія | Власник | Цикл перегляду | Дата останнього перегляду |
 |---|---|---|---|---|
 | README.md | експлуатаційна | Denys Brenkach | 90 днів | 2026-11-22 |
-| docs/isd.md | експлуатаційна | Denys Brenkach | 90 днів | 2026-11-22 |
-| docs/maintenance.md | експлуатаційна | Denys Brenkach | 90 днів | 2026-11-22 |
-| docs/sdd.md | архітектурна | Denys Brenkach | 180 днів | 2026-11-22 |
-| docs/audience-matrix.md | архітектурна | Denys Brenkach | 180 днів | 2026-11-22 |
+| docs/architecture/isd.md | експлуатаційна | Denys Brenkach | 90 днів | 2026-11-22 |
+| docs/developer/maintenance.md | експлуатаційна | Denys Brenkach | 90 днів | 2026-11-22 |
+| docs/architecture/sdd.md | архітектурна | Denys Brenkach | 180 днів | 2026-11-22 |
+| docs/developer/audience-matrix.md | архітектурна | Denys Brenkach | 180 днів | 2026-11-22 |
 | docs/architecture/adr/0001-postgresql-as-data-store.md | архітектурна | Denys Brenkach | 180 днів | 2026-11-22 |
 | docs/architecture/adr/0002-flask-server-rendered-monolith.md | архітектурна | Denys Brenkach | 180 днів | 2026-11-22 |
 

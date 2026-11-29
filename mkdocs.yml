@@ -1,0 +1,66 @@
+site_name: "Farm-association: база знань"
+site_url: https://brenkach.github.io/Farm-association/
+repo_url: https://github.com/Brenkach/Farm-association
+repo_name: Brenkach/Farm-association
+edit_uri: edit/main/docs/
+
+theme:
+  name: material
+  language: uk
+  features:
+    - navigation.sections
+    - navigation.top
+    - content.action.edit
+
+nav:
+  - Головна: index.md
+  - "1. README": https://github.com/Brenkach/Farm-association#readme
+  - "2. Developer Docs":
+      - Внесок у проєкт: developer/CONTRIBUTING.md
+      - Локальне середовище: developer/local-setup.md
+      - Стандарти коду: developer/coding-standards.md
+      - Регламент підтримки: developer/maintenance.md
+      - Матриця аудиторій: developer/audience-matrix.md
+      - Передача проєкту: developer/handover.md
+  - "3. API Docs":
+      - Огляд: api/index.md
+  - "4. Architecture Docs":
+      - Огляд: architecture/index.md
+      - SDD: architecture/sdd.md
+      - ISD: architecture/isd.md
+      - ADR:
+          - Реєстр: architecture/adr/index.md
+          - "ADR-0001 PostgreSQL": architecture/adr/0001-postgresql-as-data-store.md
+          - "ADR-0002 Flask-моноліт": architecture/adr/0002-flask-server-rendered-monolith.md
+          - "ADR-0003 Documentation as Code": architecture/adr/0003-documentation-as-code.md
+
+plugins:
+  - search
+  - mermaid2
+  - git-revision-date-localized:
+      type: date
+      locale: uk
+      fallback_to_build_date: true
+      enable_creation_date: true
+
+markdown_extensions:
+  - admonition
+  - tables
+  - toc:
+      permalink: true
+      slugify: !!python/object/apply:pymdownx.slugs.slugify {kwds: {case: lower}}
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:mermaid2.fence_mermaid_custom
+
+validation:
+  nav:
+    omitted_files: warn
+    not_found: warn
+    absolute_links: warn
+  links:
+    not_found: warn
+    anchors: warn
+    unrecognized_links: warn

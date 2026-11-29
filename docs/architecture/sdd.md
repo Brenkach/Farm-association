@@ -1,7 +1,13 @@
+---
+owner: Denys Brenkach
+status: published
+review_date: 2027-05-28
+tags: [architecture, api]
+---
 # SDD: System Design Document (Farm-association)
 
 Статус: актуальний · Власник: Denys Brenkach · Остання перевірка: 2026-11-22 · Цикл перегляду: 180 днів
-Пов'язані документи: [ISD](isd.md) · [ADR-0001](architecture/adr/0001-postgresql-as-data-store.md) · [ADR-0002](architecture/adr/0002-flask-server-rendered-monolith.md) · [Матриця аудиторій](audience-matrix.md)
+Пов'язані документи: [ISD](isd.md) · [ADR-0001](adr/0001-postgresql-as-data-store.md) · [ADR-0002](adr/0002-flask-server-rendered-monolith.md) · [Матриця аудиторій](../developer/audience-matrix.md)
 
 ## 1. Призначення системи
 Веб-платформа асоціації фермерських господарств: господарства ведуть профіль, перелік продукції (пропозиції), працівників і формують звіт по виробниках. Окремий контур приватності (GDPR): згоди, експорт персональних даних, анонімізація, безпечне логування.

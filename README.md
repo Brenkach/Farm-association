@@ -11,21 +11,21 @@
 
 ## Онбординг нового розробника
 
-1. Прочитайте цей README, потім [docs/sdd.md](docs/sdd.md): компоненти, модель даних, API.
-2. [docs/isd.md](docs/isd.md): середовища, CI/CD, резервне копіювання.
+1. Прочитайте цей README, потім [docs/sdd.md](docs/architecture/sdd.md): компоненти, модель даних, API.
+2. [docs/isd.md](docs/architecture/isd.md): середовища, CI/CD, резервне копіювання.
 3. Рішення та причини: [docs/architecture/adr/](docs/architecture/adr/).
 4. Запустіть систему (швидкий старт) і тести, відкрийте `routes.py` та `models.py`.
-5. Правила підтримки: [docs/maintenance.md](docs/maintenance.md) (зміна коду = зміна документації).
+5. Правила підтримки: [docs/maintenance.md](docs/developer/maintenance.md) (зміна коду = зміна документації).
 
 ## Документація
 
 | Документ | Для кого |
 |---|---|
-| [SDD](docs/sdd.md) | розробники, QA |
-| [ISD](docs/isd.md) | DevOps |
+| [SDD](docs/architecture/sdd.md) | розробники, QA |
+| [ISD](docs/architecture/isd.md) | DevOps |
 | [ADR](docs/architecture/adr/) | розробники, архітектори |
-| [Матриця аудиторій](docs/audience-matrix.md) | усі |
-| [Регламент](docs/maintenance.md) | власники документів |
+| [Матриця аудиторій](docs/developer/audience-matrix.md) | усі |
+| [Регламент](docs/developer/maintenance.md) | власники документів |
 
 ## Quality and security checks
 
@@ -34,3 +34,7 @@
 - SCA: `pip-audit -r requirements.txt`
 - Secrets: `pre-commit install` once, then every commit runs `gitleaks protect --staged`. Full history: `gitleaks detect --source . --redact -v`
 - Copy `.env.example` to `.env` and fill in real values locally (`.env` is git-ignored)
+
+## Документація онлайн
+
+Зібраний сайт бази знань: <https://brenkach.github.io/Farm-association/>. Локально: `pip install -r requirements-docs.txt && mkdocs serve`.

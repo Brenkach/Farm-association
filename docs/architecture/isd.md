@@ -1,7 +1,13 @@
+---
+owner: Denys Brenkach
+status: published
+review_date: 2027-02-27
+tags: [architecture, ops]
+---
 # ISD: Infrastructure Specification Document (Farm-association)
 
 Статус: актуальний · Власник: Denys Brenkach · Остання перевірка: 2026-11-22 · Цикл перегляду: 90 днів
-Пов'язані документи: [SDD](sdd.md) · [ADR-0001](architecture/adr/0001-postgresql-as-data-store.md) · [README](../README.md)
+Пов'язані документи: [SDD](sdd.md) · [ADR-0001](adr/0001-postgresql-as-data-store.md) · [README](../index.md)
 
 ## 1. Огляд
 Контейнерне розгортання через Docker Compose: два сервіси (`db`, `web`). Окремі compose-файли для статичного аналізу (`docker-compose.sonar.yml`) і метрик (`docker-compose.metrics.yml`).
@@ -27,7 +33,7 @@
 Версії залежностей зафіксовано з хешами (`pip install --require-hashes -r requirements.txt`), копіюються лише файли застосунку, `templates/` і `static/`; процес працює від `appuser`.
 
 ## 5. Сховища даних
-PostgreSQL 15, база `farm_db`, постійний том `postgres_data` (`/var/lib/postgresql/data`). Таблиці описані в [SDD §4](sdd.md#4-модель-даних). Обґрунтування вибору: [ADR-0001](architecture/adr/0001-postgresql-as-data-store.md).
+PostgreSQL 15, база `farm_db`, постійний том `postgres_data` (`/var/lib/postgresql/data`). Таблиці описані в [SDD §4](sdd.md#4-модель-даних). Обґрунтування вибору: [ADR-0001](adr/0001-postgresql-as-data-store.md).
 
 ## 6. CI/CD конвеєр
 | Workflow | Тригер | Стадії / Quality Gates |

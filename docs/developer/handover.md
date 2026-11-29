@@ -1,3 +1,9 @@
+---
+owner: Denys Brenkach
+status: published
+review_date: 2027-02-27
+tags: [ops]
+---
 # Handover Package: пакет передачі знань команді супроводу
 
 Дата формування: 2026-11-22 · Власник: Denys Brenkach
@@ -16,11 +22,11 @@
 Перевірка актуальності: `python3 doc_audit.py`.
 
 ## 2. Онбординг нового розробника (5 кроків)
-1. Прочитати [README](../README.md) і зрозуміти призначення системи.
+1. Прочитати [README](../index.md) і зрозуміти призначення системи.
 2. Створити `.env` із `.env.example`, виконати `docker compose up --build`.
 3. Переконатися, що `http://localhost:5002/health` повертає `{"status": "ok"}`, і увійти як `admin`.
 4. Запустити тести: `python3 -m pytest tests/ -q` (очікується повний прохід).
-5. Прочитати [SDD](sdd.md) і [ISD](isd.md), потім відкрити `models.py` і `routes.py`.
+5. Прочитати [SDD](../architecture/sdd.md) і [ISD](../architecture/isd.md), потім відкрити `models.py` і `routes.py`.
 
 ## 3. Декларація Bus Factor
 Історія Git: усі 64 коміти створено однією людиною (під різними налаштуваннями імені), тому **Bus Factor = 1**. Усі компоненти розуміє один автор. Найбільший ризик втрати знань:

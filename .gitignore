@@ -10,3 +10,6 @@ reports/*.tmp
 .idea/
 complexity-report/
 .scannerwork/
+site/
+.venv-docs/
+.obsidian/
