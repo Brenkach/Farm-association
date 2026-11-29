@@ -18,4 +18,3 @@ tags: [ops]
 | 4. Architecture Docs | Чому система влаштована саме так? | [Огляд архітектури](architecture/index.md), [SDD](architecture/sdd.md), [ISD](architecture/isd.md), [ADR](architecture/adr/index.md) |
 
 Кожен факт живе в одному місці (Single Source of Truth): швидкий старт тільки в README, архітектура тільки в SDD/ISD, рішення тільки в ADR, API тільки в OpenAPI-контракті. Інші сторінки посилаються на них, а не копіюють.
-[Зламане посилання](missing-page.md)
