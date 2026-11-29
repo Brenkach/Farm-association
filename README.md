@@ -38,3 +38,13 @@
 ## Документація онлайн
 
 Зібраний сайт бази знань: <https://brenkach.github.io/Farm-association/>. Локально: `pip install -r requirements-docs.txt && mkdocs serve`.
+
+## Автоматичні перевірки документації
+
+| Перевірка | Інструмент | Де |
+|---|---|---|
+| Стиль Markdown | markdownlint-cli2 | CI `docs` |
+| Мертві посилання, якорі, сторінки поза навігацією | `mkdocs build --strict` | CI `docs` |
+| Контракт API: опис, приклади, єдина схема помилок | Spectral | CI `docs` |
+| Прострочені `review_date` | `scripts/docs_review_audit.py` | CI `docs` |
+| Рев'ю власника | CODEOWNERS | pull request |

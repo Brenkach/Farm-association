@@ -1,0 +1,644 @@
+openapi: 3.0.3
+info:
+  title: Farm-association API
+  version: 1.0.0
+  description: |
+    Контракт HTTP API платформи асоціації фермерських господарств.
+    Контракт є єдиним джерелом істини (API-first): клієнтські SDK і сторінка Swagger UI генеруються з цього файлу.
+    Усі маршрути, окрім `/health`, потребують авторизованої сесії (cookie після `/login`).
+    Версіонування за SemVer: зміна полів відповіді, що ламає клієнтів, піднімає MAJOR.
+  contact:
+    name: Denys Brenkach
+servers:
+  - url: http://localhost:5002
+    description: Локальне середовище (Docker Compose)
+tags:
+  - name: Health
+    description: Перевірка готовності сервісу.
+  - name: Consents
+    description: Керування згодами користувача (GDPR, стаття 7).
+  - name: Personal data
+    description: Експорт та анонімізація персональних даних (GDPR, статті 15 і 17).
+  - name: Marketing
+    description: Тестове маркетингове розсилання, що залежить від згоди.
+paths:
+  /health:
+    get:
+      tags: [Health]
+      operationId: getHealth
+      summary: Перевірка готовності сервісу
+      description: Повертає 200, якщо застосунок має з'єднання з базою даних, і 503, якщо БД недоступна. Авторизація не потрібна.
+      responses:
+        "200":
+          description: Сервіс готовий приймати запити.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+              example:
+                status: ok
+        "503":
+          description: База даних недоступна.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+              example:
+                status: unavailable
+  /api/consents:
+    get:
+      tags: [Consents]
+      operationId: listConsents
+      summary: Поточні згоди користувача
+      description: Повертає стан кожної мети обробки для користувача з сесії та чинну версію політики приватності.
+      security:
+        - sessionCookie: []
+      responses:
+        "200":
+          description: Список згод за всіма цілями.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConsentList"
+              example:
+                current_policy_version: 2026-10-v1
+                consents:
+                  - purpose: MARKETING_EMAIL
+                    is_granted: true
+                    policy_version: 2026-10-v1
+                    granted_at: "2026-11-20T09:15:00+00:00"
+                    withdrawn_at: null
+                    updated_at: "2026-11-20T09:15:00+00:00"
+                    source: web_ui
+                  - purpose: OPTIONAL_ANALYTICS
+                    is_granted: false
+                    policy_version: null
+                    granted_at: null
+                    withdrawn_at: null
+                    updated_at: null
+                    source: null
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /api/consents/history:
+    get:
+      tags: [Consents]
+      operationId: getConsentHistory
+      summary: Журнал змін згод
+      description: Незмінний журнал дій GRANT та REVOKE користувача з сесії у хронологічному порядку.
+      security:
+        - sessionCookie: []
+      responses:
+        "200":
+          description: Журнал згод.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConsentHistoryList"
+              example:
+                history:
+                  - purpose: MARKETING_EMAIL
+                    action: GRANT
+                    policy_version: 2026-10-v1
+                    source: api
+                    occurred_at: "2026-11-20T09:15:00+00:00"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /api/consents/{purpose}/grant:
+    post:
+      tags: [Consents]
+      operationId: grantConsent
+      summary: Надати згоду
+      description: Надає згоду на вказану мету. Версія політики в тілі має збігатися з чинною, інакше повертається 409. Повторний виклик ідемпотентний (`changed=false`).
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: "#/components/parameters/Purpose"
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GrantRequest"
+            example:
+              policy_version: 2026-10-v1
+              source: api
+      responses:
+        "200":
+          description: Згоду збережено.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConsentChange"
+              example:
+                purpose: MARKETING_EMAIL
+                is_granted: true
+                changed: true
+        "400":
+          description: Невідома мета або недопустиме джерело.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: UNKNOWN_PURPOSE
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "409":
+          description: Версія політики в запиті не збігається з чинною.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PolicyMismatch"
+              example:
+                error: POLICY_VERSION_MISMATCH
+                current_policy_version: 2026-10-v1
+  /api/consents/{purpose}/revoke:
+    post:
+      tags: [Consents]
+      operationId: revokeConsent
+      summary: Відкликати згоду
+      description: Відкликає згоду на вказану мету. Повторний виклик ідемпотентний (`changed=false`).
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: "#/components/parameters/Purpose"
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RevokeRequest"
+            example:
+              source: settings
+      responses:
+        "200":
+          description: Згоду відкликано.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConsentChange"
+              example:
+                purpose: MARKETING_EMAIL
+                is_granted: false
+                changed: true
+        "400":
+          description: Невідома мета або недопустиме джерело.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: INVALID_SOURCE
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /api/marketing/send-test:
+    post:
+      tags: [Marketing]
+      operationId: sendTestMarketing
+      summary: Надіслати тестове маркетингове повідомлення
+      description: Ставить повідомлення в outbox лише за наявної згоди MARKETING_EMAIL. Без згоди повертає 403 з причиною відмови.
+      security:
+        - sessionCookie: []
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SendTestRequest"
+            example:
+              message: Test marketing message
+      responses:
+        "200":
+          description: Повідомлення поставлено в outbox.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SendTestResult"
+              example:
+                status: SENT
+                outbox_id: 12
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: Згоди на маркетинг немає.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SendTestDenied"
+              example:
+                status: DENIED
+                reason: NO_CONSENT
+  /api/users/{login}/personal-data:
+    get:
+      tags: [Personal data]
+      operationId: exportPersonalData
+      summary: Експорт персональних даних
+      description: Повертає всі категорії персональних даних суб'єкта у JSON. Звичайний користувач бачить лише власні дані, роль superuser може запитувати чужі.
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: "#/components/parameters/Login"
+      responses:
+        "200":
+          description: Пакет персональних даних.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PersonalData"
+              example:
+                meta:
+                  schema_version: "1"
+                  generated_at: "2026-11-29T16:00:00+00:00"
+                  timezone: UTC
+                  subject_id: farmer1
+                  requested_by: farmer1
+                  categories: [profile, consents, activity]
+                  excluded_fields: [password_hash]
+                profile:
+                  login: farmer1
+                  access_right: farmer
+                  farm_id: 3
+                  farm_name: Зоря
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: Недостатньо прав для доступу до чужих даних.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: FORBIDDEN
+        "404":
+          description: Користувача не знайдено.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: NOT_FOUND
+  /api/users/{login}/anonymize:
+    post:
+      tags: [Personal data]
+      operationId: anonymizeUser
+      summary: Анонімізувати користувача
+      description: Незворотно знеособлює персональні дані користувача (право на видалення). Повторний виклик повертає ALREADY_ANONYMIZED. Захищені облікові записи анонімізувати не можна.
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: "#/components/parameters/Login"
+      responses:
+        "200":
+          description: Користувача анонімізовано або він уже був анонімізований.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnonymizeResult"
+              example:
+                status: ANONYMIZED
+                anonymous_id: anon-7f3a91
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          description: Недостатньо прав.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: FORBIDDEN
+        "404":
+          description: Користувача не знайдено.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: NOT_FOUND
+        "409":
+          description: Обліковий запис захищено від анонімізації.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: PROTECTED_ACCOUNT
+        "500":
+          description: Анонімізація не вдалася, зміни відкотено.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: ANONYMIZATION_FAILED
+components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: session
+      description: Cookie сесії Flask, що встановлюється після успішного входу через форму `/login`.
+  parameters:
+    Purpose:
+      name: purpose
+      in: path
+      required: true
+      description: Мета обробки даних.
+      schema:
+        $ref: "#/components/schemas/Purpose"
+      example: MARKETING_EMAIL
+    Login:
+      name: login
+      in: path
+      required: true
+      description: Логін користувача, чиї дані запитуються.
+      schema:
+        type: string
+        example: farmer1
+  responses:
+    Unauthorized:
+      description: Користувач не авторизований (немає чинної сесії).
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          example:
+            error: UNAUTHORIZED
+  schemas:
+    Error:
+      type: object
+      description: Єдиний формат помилки API.
+      required: [error]
+      properties:
+        error:
+          type: string
+          description: Машинний код помилки у верхньому регістрі.
+          example: NOT_FOUND
+    PolicyMismatch:
+      allOf:
+        - $ref: "#/components/schemas/Error"
+        - type: object
+          description: Помилка конфлікту версій політики.
+          required: [current_policy_version]
+          properties:
+            current_policy_version:
+              type: string
+              description: Чинна версія політики приватності.
+              example: 2026-10-v1
+    HealthStatus:
+      type: object
+      description: Стан готовності сервісу.
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [ok, unavailable]
+          description: Результат перевірки з'єднання з БД.
+          example: ok
+    Purpose:
+      type: string
+      description: Мета обробки даних, на яку надається згода.
+      enum: [MARKETING_EMAIL, OPTIONAL_ANALYTICS]
+      example: MARKETING_EMAIL
+    Source:
+      type: string
+      description: Джерело події зміни згоди.
+      enum: [web_ui, api, settings]
+      example: api
+    Consent:
+      type: object
+      description: Стан однієї згоди користувача.
+      required: [purpose, is_granted]
+      properties:
+        purpose:
+          $ref: "#/components/schemas/Purpose"
+        is_granted:
+          type: boolean
+          description: Чи згоду надано зараз.
+          example: true
+        policy_version:
+          type: string
+          nullable: true
+          description: Версія політики, під яку надано згоду.
+          example: 2026-10-v1
+        granted_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: Момент надання згоди.
+          example: "2026-11-20T09:15:00+00:00"
+        withdrawn_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: Момент відкликання згоди.
+          example: null
+        updated_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: Момент останньої зміни запису.
+          example: "2026-11-20T09:15:00+00:00"
+        source:
+          type: string
+          nullable: true
+          description: Джерело останньої зміни.
+          example: web_ui
+    ConsentList:
+      type: object
+      description: Перелік згод користувача з версією політики.
+      required: [current_policy_version, consents]
+      properties:
+        current_policy_version:
+          type: string
+          description: Чинна версія політики приватності.
+          example: 2026-10-v1
+        consents:
+          type: array
+          description: Стан згоди за кожною метою.
+          items:
+            $ref: "#/components/schemas/Consent"
+    ConsentHistoryItem:
+      type: object
+      description: Запис журналу згод.
+      required: [purpose, action, occurred_at]
+      properties:
+        purpose:
+          $ref: "#/components/schemas/Purpose"
+        action:
+          type: string
+          description: Тип дії.
+          enum: [GRANT, REVOKE]
+          example: GRANT
+        policy_version:
+          type: string
+          nullable: true
+          description: Версія політики на момент дії.
+          example: 2026-10-v1
+        source:
+          type: string
+          nullable: true
+          description: Джерело дії.
+          example: api
+        occurred_at:
+          type: string
+          format: date-time
+          description: Момент дії (UTC).
+          example: "2026-11-20T09:15:00+00:00"
+    ConsentHistoryList:
+      type: object
+      description: Журнал змін згод.
+      required: [history]
+      properties:
+        history:
+          type: array
+          description: Записи у хронологічному порядку.
+          items:
+            $ref: "#/components/schemas/ConsentHistoryItem"
+    GrantRequest:
+      type: object
+      description: Необов'язкове тіло запиту на надання згоди.
+      properties:
+        policy_version:
+          type: string
+          description: Версія політики, з якою погоджується користувач. За замовчуванням чинна.
+          example: 2026-10-v1
+        source:
+          $ref: "#/components/schemas/Source"
+    RevokeRequest:
+      type: object
+      description: Необов'язкове тіло запиту на відкликання згоди.
+      properties:
+        source:
+          $ref: "#/components/schemas/Source"
+    ConsentChange:
+      type: object
+      description: Результат зміни згоди.
+      required: [purpose, is_granted, changed]
+      properties:
+        purpose:
+          $ref: "#/components/schemas/Purpose"
+        is_granted:
+          type: boolean
+          description: Стан згоди після операції.
+          example: true
+        changed:
+          type: boolean
+          description: Чи змінив виклик стан (false для повторного виклику).
+          example: true
+    SendTestRequest:
+      type: object
+      description: Тіло тестового розсилання.
+      properties:
+        message:
+          type: string
+          maxLength: 200
+          description: Текст повідомлення (обрізається до 200 символів).
+          example: Test marketing message
+    SendTestResult:
+      type: object
+      description: Повідомлення поставлено в чергу.
+      required: [status, outbox_id]
+      properties:
+        status:
+          type: string
+          enum: [SENT]
+          description: Статус постановки.
+          example: SENT
+        outbox_id:
+          type: integer
+          description: Ідентифікатор запису в outbox.
+          example: 12
+    SendTestDenied:
+      type: object
+      description: Відмова через відсутність згоди.
+      required: [status, reason]
+      properties:
+        status:
+          type: string
+          enum: [DENIED]
+          description: Статус відмови.
+          example: DENIED
+        reason:
+          type: string
+          description: Причина відмови.
+          example: NO_CONSENT
+    PersonalData:
+      type: object
+      description: Експорт персональних даних суб'єкта. Секції farm_contact, employee_records, consents та activity залежать від ролі й наявності даних.
+      required: [meta, profile]
+      additionalProperties: true
+      properties:
+        meta:
+          type: object
+          description: Службова інформація про експорт.
+          properties:
+            schema_version:
+              type: string
+              description: Версія схеми експорту.
+              example: "1"
+            generated_at:
+              type: string
+              format: date-time
+              description: Момент формування (UTC).
+              example: "2026-11-29T16:00:00+00:00"
+            timezone:
+              type: string
+              description: Часовий пояс усіх міток часу.
+              example: UTC
+            subject_id:
+              type: string
+              description: Логін суб'єкта даних.
+              example: farmer1
+            requested_by:
+              type: string
+              description: Логін того, хто запитав експорт.
+              example: farmer1
+            categories:
+              type: array
+              description: Категорії даних у пакеті.
+              items:
+                type: string
+                example: profile
+            excluded_fields:
+              type: array
+              description: Поля, свідомо виключені з експорту.
+              items:
+                type: string
+                example: password_hash
+        profile:
+          type: object
+          description: Профіль користувача.
+          properties:
+            login:
+              type: string
+              description: Логін.
+              example: farmer1
+            access_right:
+              type: string
+              description: Роль у системі.
+              example: farmer
+            farm_id:
+              type: integer
+              nullable: true
+              description: Ідентифікатор господарства.
+              example: 3
+            farm_name:
+              type: string
+              nullable: true
+              description: Назва господарства.
+              example: Зоря
+    AnonymizeResult:
+      type: object
+      description: Результат анонімізації.
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [ANONYMIZED, ALREADY_ANONYMIZED]
+          description: Підсумок операції.
+          example: ANONYMIZED
+        anonymous_id:
+          type: string
+          description: Псевдонімний ідентифікатор, що замінив особу.
+          example: anon-7f3a91

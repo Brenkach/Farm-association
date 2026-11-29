@@ -23,7 +23,7 @@ nav:
       - Матриця аудиторій: developer/audience-matrix.md
       - Передача проєкту: developer/handover.md
   - "3. API Docs":
-      - Огляд: api/index.md
+      - Огляд і специфікація: api/index.md
   - "4. Architecture Docs":
       - Огляд: architecture/index.md
       - SDD: architecture/sdd.md
@@ -36,6 +36,10 @@ nav:
 
 plugins:
   - search
+  - swagger-ui-tag
+  - redirects:
+      redirect_maps:
+        developer/setup.md: developer/local-setup.md
   - mermaid2
   - git-revision-date-localized:
       type: date

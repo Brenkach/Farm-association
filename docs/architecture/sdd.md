@@ -10,6 +10,7 @@ tags: [architecture, api]
 Пов'язані документи: [ISD](isd.md) · [ADR-0001](adr/0001-postgresql-as-data-store.md) · [ADR-0002](adr/0002-flask-server-rendered-monolith.md) · [Матриця аудиторій](../developer/audience-matrix.md)
 
 ## 1. Призначення системи
+
 Веб-платформа асоціації фермерських господарств: господарства ведуть профіль, перелік продукції (пропозиції), працівників і формують звіт по виробниках. Окремий контур приватності (GDPR): згоди, експорт персональних даних, анонімізація, безпечне логування.
 
 ## 2. C4: діаграма контейнерів
@@ -76,6 +77,7 @@ erDiagram
   USERS ||--o{ USER_CONSENTS : "user_login"
   USERS ||--o{ CONSENT_HISTORY : "user_login"
 ```
+
 Окремі таблиці без FK: `marketing_outbox` (повідомлення за логіном), `audit_events` (журнал без PII).
 
 ## 5. API-контракти

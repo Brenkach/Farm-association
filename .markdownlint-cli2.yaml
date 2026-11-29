@@ -1,0 +1,11 @@
+config:
+  default: true
+  MD013: false   # довгі рядки в таблицях і посиланнях допустимі
+  MD033: false   # тег <swagger-ui/> на сторінці API
+  MD041: false   # перший рядок — front matter
+  MD060: false   # стиль вирівнювання таблиць не нормуємо
+  MD034: false   # голі URL у README допустимі
+  MD024:
+    siblings_only: true
+ignores:
+  - "docs/**/node_modules/**"

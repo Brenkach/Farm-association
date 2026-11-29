@@ -21,3 +21,15 @@ tags: [ops]
 - Запуск середовища: [локальне середовище](local-setup.md).
 - Як влаштована система: [SDD](../architecture/sdd.md), [ISD](../architecture/isd.md), [ADR](../architecture/adr/index.md).
 - Хто відповідає за документи й як часто їх переглядають: [регламент підтримки](maintenance.md).
+
+## Definition of Done: документація (docs-or-don't-merge)
+
+Pull request не зливається, поки не виконано всі пункти:
+
+- [ ] Зміна коду, що змінює поведінку, портів, змінних оточення, схеми БД або API, супроводжується змінами в `docs/` у тому самому PR.
+- [ ] Зміна API відображена в `docs/api/openapi.yaml`, версія контракту підвищена за SemVer.
+- [ ] Нове архітектурне рішення має ADR із наступним номером, а замінене рішення отримало статус `Superseded`.
+- [ ] Нова або змінена сторінка має front matter (`owner`, `status`, `review_date`, `tags`).
+- [ ] Є нова сторінка, додана в `nav` у `mkdocs.yml`.
+- [ ] CI `docs` зелений: markdownlint, `mkdocs build --strict`, Spectral.
+- [ ] Рев'ю власника з `.github/CODEOWNERS` отримано.
