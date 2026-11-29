@@ -46,17 +46,17 @@ jobs:
         run: npx --yes @stoplight/spectral-cli@6.17.1 lint docs/api/openapi.yaml --ruleset .spectral.yaml --fail-severity=error
 
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
-        if: github.ref == 'refs/heads/main'
+        if: (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/lab11')
 
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
-        if: github.ref == 'refs/heads/main'
+        if: (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/lab11')
         with:
           path: site
 
   deploy:
     name: Publish to GitHub Pages
     needs: build
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    if: (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/lab11') && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:
       pages: write
