@@ -13,3 +13,4 @@ complexity-report/
 site/
 .venv-docs/
 .obsidian/
+sdk-python/

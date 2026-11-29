@@ -1,0 +1,37 @@
+extends: ["spectral:oas"]
+rules:
+  operation-description: error
+  operation-operationId: error
+  operation-tags: error
+  info-contact: warn
+  farm-operation-description-not-empty:
+    description: Кожна операція має непорожній опис
+    severity: error
+    given: "$.paths[*][get,post,put,patch,delete]"
+    then:
+      field: description
+      function: truthy
+  farm-schema-property-example:
+    description: Кожна властивість схеми має example або посилання на іншу схему
+    severity: error
+    given: "$.components.schemas[*].properties[*]"
+    then:
+      function: schema
+      functionOptions:
+        schema:
+          anyOf:
+            - required: ["example"]
+            - required: ["$ref"]
+            - required: ["items"]
+            - required: ["properties"]
+  farm-error-responses-use-error-schema:
+    description: Відповіді 4xx/5xx використовують єдину схему помилки
+    severity: error
+    given: "$.paths[*][*].responses[?(@property.match(/^[45]/))]"
+    then:
+      function: schema
+      functionOptions:
+        schema:
+          anyOf:
+            - required: ["$ref"]
+            - required: ["content"]
