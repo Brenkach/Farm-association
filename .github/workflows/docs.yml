@@ -3,9 +3,9 @@ name: docs
 on:
   push:
     branches: [main, lab11]
-    paths: ["docs/**", "mkdocs.yml", "requirements-docs.txt", "scripts/docs_review_audit.py", ".markdownlint-cli2.yaml", ".github/workflows/docs.yml"]
+    paths: ["docs/**", ".spectral.yaml", "README.md", "CHANGELOG.md", "mkdocs.yml", "requirements-docs.txt", "scripts/docs_review_audit.py", ".markdownlint-cli2.yaml", ".github/workflows/docs.yml"]
   pull_request:
-    paths: ["docs/**", "mkdocs.yml", "requirements-docs.txt", "scripts/docs_review_audit.py", ".markdownlint-cli2.yaml"]
+    paths: ["docs/**", ".spectral.yaml", "README.md", "CHANGELOG.md", "mkdocs.yml", "requirements-docs.txt", "scripts/docs_review_audit.py", ".markdownlint-cli2.yaml"]
   workflow_dispatch:
 
 permissions:
