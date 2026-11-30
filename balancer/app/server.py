@@ -7,11 +7,15 @@ HTTP-сервер приймає запити, перетворює їх на п
 Додаткові маршрути:
     GET /         ідентифікатор екземпляра
     GET /health   перевірка працездатності (сервер + доступ до DynamoDB)
-    GET /work     імітація обробки запиту тривалістю ?ms=... (для порівняння пропускної здатності)
+    GET /work     імітація обробки запиту: ?ms=... тривалість, ?fail=0.3 частка відповідей 500
+
+Якщо задано METRICS_NAMESPACE, кількість запитів, помилки й тривалість обробки
+публікуються в Amazon CloudWatch (модуль metrics.py).
 """
 
 import json
 import os
+import random
 import re
 import socket
 import time
@@ -23,6 +27,7 @@ from botocore.config import Config
 from botocore.exceptions import BotoCoreError, ClientError
 
 import handler as lambda_handler
+import metrics
 
 INSTANCE_ID = os.environ.get("INSTANCE_ID") or socket.gethostname()
 PORT = int(os.environ.get("PORT", "8000"))
@@ -30,6 +35,7 @@ TABLE_NAME = os.environ.get("TABLE_NAME", "farms")
 STARTED_AT = time.time()
 MAX_WORK_MS = 2000
 FARM_ITEM = re.compile(r"^/farms/([^/]+)$")
+METRICS = metrics.MetricsBuffer(INSTANCE_ID)  # замінюється в main()
 
 # окремий клієнт з короткими тайм-аутами: перевірка здоров'я не має зависати
 _health_client = boto3.client(
@@ -93,11 +99,20 @@ def to_event(method, path, body):
     }
 
 
+def _number(params, name, default):
+    """Невід'ємне число з параметра запиту або значення за замовчуванням."""
+    try:
+        return max(float(params.get(name, [default])[0]), 0.0)
+    except ValueError:
+        return default
+
+
 class Handler(BaseHTTPRequestHandler):
     server_version = "farm-api"
 
     def _send(self, status, body, content_type="application/json; charset=utf-8"):
         data = body.encode("utf-8") if isinstance(body, str) else body
+        self.status = status
         self.send_response(status)
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(data)))
@@ -123,8 +138,9 @@ class Handler(BaseHTTPRequestHandler):
         handler_name = self.ROUTES.get((self.command, path), "_farms")
         getattr(self, handler_name)(path, url.query)
         if path != "/health":
-            log(method=self.command, path=path,
-                duration_ms=round((time.perf_counter() - started) * 1000, 1))
+            duration_ms = (time.perf_counter() - started) * 1000
+            METRICS.record(self.status, duration_ms)
+            log(method=self.command, path=path, status=self.status, duration_ms=round(duration_ms, 1))
 
     def _index(self, _path, _query):
         self._json(200, {
@@ -134,9 +150,13 @@ class Handler(BaseHTTPRequestHandler):
         })
 
     def _work(self, _path, query):
-        ms = parse_qs(query).get("ms", ["100"])[0]
-        ms = min(int(ms) if ms.isdigit() else 100, MAX_WORK_MS)
+        params = parse_qs(query)
+        ms = min(int(_number(params, "ms", 100)), MAX_WORK_MS)
+        fail_rate = _number(params, "fail", 0.0)
         time.sleep(ms / 1000)
+        if random.random() < fail_rate:
+            self._json(500, {"instance": INSTANCE_ID, "error": "simulated failure", "work_ms": ms})
+            return
         self._json(200, {"instance": INSTANCE_ID, "work_ms": ms})
 
     def _farms(self, path, _query):
@@ -172,7 +192,9 @@ class Server(HTTPServer):
 
 
 def main():
+    global METRICS
     ensure_table()
+    METRICS = metrics.start(INSTANCE_ID, log)
     log(event="started", port=PORT)
     Server(("0.0.0.0", PORT), Handler).serve_forever()
 

@@ -12,7 +12,7 @@ COPY app/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY --from=lambda handler.py .
-COPY app/server.py .
+COPY app/server.py app/metrics.py ./
 
 RUN useradd --create-home --uid 10001 appuser
 USER appuser
